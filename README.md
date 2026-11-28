@@ -117,3 +117,5 @@ This is an early beta. Current gaps:
 - Test modes: durations, word counts, quotes, punctuation and numbers
 - Local history, personal bests, and a config file
 - Unit tests for the typing model, wrapping, and stats
+=======
+# ftyper
