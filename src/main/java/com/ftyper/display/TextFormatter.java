@@ -8,26 +8,26 @@ import com.ftyper.log.Logger;
 public class TextFormatter implements  IPrinter {
 
 
-  public List<String> print(List<String> text, int width) {
+  public List<String> format(List<String> text, int width) {
+    if (width > 1) width --;
     List<String> out = new ArrayList<>();
     String line = "";
     int col = 0;
-    try {
-    Logger.logString("===========================================================================\n");
-    } catch (Exception e) {}
+
+
     for (String t: text) {
       int len = t.length();
-      try {
-      Logger.logString(
-          "word: " + t + ", length: " + String.valueOf(t.length()) + ", Remaining space: " + String.valueOf(width - col) + "\n");
-      } catch (Exception e) {}
+      
 
       if (col != 0 && width - col >= len + 1) {
          line += " " + t;
          col += len + 1;
       }
       else {
-        if (col != 0 ) out.add(line);
+        if (col != 0 ) {
+          line += " ";
+          out.add(line);
+        }
         
         while (len >= width) {
           out.add(t.substring(0, width));
@@ -42,8 +42,10 @@ public class TextFormatter implements  IPrinter {
       }
 
     }
-    if (line != "")
+    if (line != ""){
+      line += " ";
       out.add(line);
+    }
     return out;
   }
 

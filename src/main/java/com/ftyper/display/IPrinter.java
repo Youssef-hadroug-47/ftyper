@@ -5,5 +5,5 @@ import java.util.List;
 
 public interface IPrinter {
 
-  List<String> print(List<String> text, int width);
+  List<String> format(List<String> text, int width);
 }

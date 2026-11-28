@@ -1,6 +1,5 @@
 package com.ftyper.render;
 
-import java.time.Instant;
 
 import com.ftyper.App;
 import com.ftyper.App.Phase;
@@ -32,8 +31,8 @@ public class StartRender implements IRender{
   public boolean handleKey(KeyEvent key, TuiRunner runner) {
     
     if ( key.isConfirm()) {
-      app.timer = Instant.now().getEpochSecond();
-      app.phase = Phase.BOX;
+      app.setTimer(0L);
+      app.setPhase(Phase.BOX);
       return true;
     }
     
@@ -45,8 +44,8 @@ public class StartRender implements IRender{
     int mx = mouse.x();
     int my = mouse.y();
     if ( mouse.isClick() && App.contains(startButtonRect, mx, my)) {
-        app.timer = Instant.now().getEpochSecond();
-        app.phase = Phase.BOX;
+        app.setTimer(0L);
+        app.setPhase(Phase.BOX);
         return true;
     }
     return false;

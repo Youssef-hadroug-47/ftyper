@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.ftyper.App;
 import com.ftyper.App.Phase;
+import com.ftyper.log.Logger;
 import com.ftyper.test.TypingTracker;
 
 import dev.tamboui.buffer.Buffer;
@@ -37,8 +38,8 @@ public class ResultRender implements IRender{
         if (exit){
           runner.quit();
         } else {
-          this.app.phase = Phase.BOX;
-          this.app.restartTest();
+          this.app.setPhase(Phase.BOX);
+          this.app.loadTest();
         }
         return true;
       }
@@ -53,12 +54,13 @@ public class ResultRender implements IRender{
 
       int mx = mouse.x();
       int my = mouse.y();
+      
       if (!mouse.isClick()) {
           return false;
       }
       if (App.contains(reStartButtonRect, mx, my)) {
-          this.app.phase = Phase.BOX;
-          this.app.restartTest();
+          this.app.setPhase(Phase.BOX);
+          this.app.loadTest();
           return true;
       }
       if (App.contains(exitButtonRect, mx, my)) {
@@ -89,7 +91,8 @@ public class ResultRender implements IRender{
             return;
         }
 
-        computeResult computer = new computeResult(this.app.tracker);
+        computeResult computer = new computeResult(this.app.tracker, App.testLen);
+
 
         double wpm = computer.computeWpm();
         double accuracy = computer.computeAccuracy();
@@ -171,33 +174,39 @@ public class ResultRender implements IRender{
     private class computeResult {
       private int correctChars;
       private int incorrectChars;
+      private int testLen;
 
-      public computeResult(TypingTracker tracker){
-        List<String> lines = tracker.getLines();
+      public computeResult(TypingTracker tracker, int testLen){
+        this.testLen = testLen;
         TypingTracker.CharStatus[][] statuses = tracker.getStatuses();
         boolean breaker = false;
         for (int i=0; i<statuses.length; i++){
           if (breaker) break;
-          for (int j=0; j<statuses.length; j++) {
-            if (lines.get(i).charAt(j) == ' ')
-              continue;
-            if (statuses[i][j] == TypingTracker.CharStatus.CORRECT)
-              this.correctChars++;
-            else if (statuses[i][j] == TypingTracker.CharStatus.INCORRECT)
-              this.incorrectChars++;
-            else if (statuses[i][j] == TypingTracker.CharStatus.UNTOUCHED)
-              breaker = true;
+          for (int j=0; j<statuses[i].length; j++) {
+            if (breaker) break;
+            switch (statuses[i][j]) {
+              case CORRECT:
+                this.correctChars++;
+                break;
+              case INCORRECT:
+                this.incorrectChars++;
+                break;
+              case UNTOUCHED:
+                breaker = true;
+                break;
+            }
           }
         }
-
       }
+
       public double computeAccuracy() {
         int attemptedChars = correctChars + incorrectChars;
         if (attemptedChars== 0) return 0.0;
         return 100*correctChars/(attemptedChars);
       }
       public double computeWpm() {
-        return (correctChars)/5.00;
+        double words = correctChars/5.00;
+        return (words*60) / testLen;
       }
     }
  

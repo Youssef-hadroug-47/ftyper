@@ -2,7 +2,9 @@ package com.ftyper.test;
 
 import java.util.List;
 
+import com.ftyper.App;
 import com.ftyper.Cursor;
+import com.ftyper.log.Logger;
 
 public class TypingTracker {
 
@@ -15,9 +17,11 @@ public class TypingTracker {
     private final List<String> lines;
     private final CharStatus[][] statuses;
     private final Cursor cursor = Cursor.getInstance();
-    private boolean newLineExpected = false;
+    private boolean started = false;
+    private App app;
 
-    public TypingTracker(List<String> lines) {
+    public TypingTracker(App app, List<String> lines) {
+        this.app = app;
         this.lines = lines;
         this.statuses = new CharStatus[lines.size()][];
 
@@ -35,27 +39,28 @@ public class TypingTracker {
      * records its status, and advances the typing cursor if not at the end.
      */
     public boolean typeChar(char typed) {
+        try {
+          // Logger.logString("started: " + String.valueOf(started) + "\n");
+        } catch (Exception e) {
+          // TODO: handle exception
+        }
+
+        if (!started) {
+          this.app.startTest();
+          started = true;
+        }
+
         if (isFinished()) {
             return false;
         }
 
-        if (newLineExpected) {
-          advanceCursor();
-          newLineExpected = false;
-          return (typed == ' ' || typed == '\n');
-        }
-
-
         String currentLine = lines.get(cursor.cursorY);
         char expected = currentLine.charAt(cursor.cursorX);
         
-        if (currentLine.length() == cursor.cursorX + 1)
-          newLineExpected = true;
-
         statuses[cursor.cursorY][cursor.cursorX] =
             (typed == expected) ? CharStatus.CORRECT : CharStatus.INCORRECT;
 
-        if (!newLineExpected) advanceCursor();
+        advanceCursor();
         return true;
     }
 

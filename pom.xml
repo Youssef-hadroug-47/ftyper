@@ -95,6 +95,7 @@
 
   <build>
     <plugins>
+<!-- 1. Build a shaded/executable JAR with all dependencies (TamboUI, JLine, etc.) -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
@@ -111,6 +112,41 @@
                   <mainClass>com.ftyper.App</mainClass>
                 </transformer>
               </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- 2. Run jpackage with java-options so it is written into ftyper.cfg -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>create-jpackage-image</id>
+            <phase>package</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>jpackage</executable>
+              <arguments>
+                <argument>--input</argument>
+                <argument>target</argument>
+                <argument>--name</argument>
+                <argument>ftyper</argument>
+                <argument>--main-jar</argument>
+                <argument>ftyper-1.0-SNAPSHOT.jar</argument>
+                <argument>--main-class</argument>
+                <argument>com.ftyper.App</argument>
+                <argument>--type</argument>
+                <argument>app-image</argument>
+                <argument>--dest</argument>
+                <argument>dist</argument>
+                <argument>--java-options</argument>
+                <argument>--enable-native-access=ALL-UNNAMED</argument>
+              </arguments>
             </configuration>
           </execution>
         </executions>
